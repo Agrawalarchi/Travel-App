@@ -3,13 +3,13 @@ require('dotenv').config();
 const cors = require('cors');
 const mongoose = require('mongoose');
 
-const port = process.env.PORT || 3000;
 
 
 mongoose.connect(process.env.MONGO_DB_URL).then(()=>{
    console.log('Connected to MongoDB')  
 }).catch((err)=>{
   console.error('Could not connect to MongoDB:', err)
+  process.exit(1);
 });
 
 
@@ -29,7 +29,7 @@ const contactSchema = new mongoose.Schema({
 const Contact = mongoose.model('Contact', contactSchema);
 
 const app = express();
-app.use(cors({ origin: '*' }));
+app.use(cors({ origin: [process.env.FRONTEND_URL] }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -51,9 +51,7 @@ app.post('/contact', async (req, res) => {
   }
 }); 
 
-app.listen(port, () => {
-  console.log(`Server is running on http://localhost:${port}`);
-});
+
 
 
 module.exports = app;
